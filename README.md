@@ -1,4 +1,4 @@
-# LIBRIS // Kişisel Kütüphane ve Okuma Panosu
+# LIBRIS // Kişisel Kütüphane ve Okuma Odası
 
 - **Canlı Uygulama (Netlify):** https://libris-kutuphane.netlify.app
 - **GitHub Deposu:** https://github.com/sefakesen/libris-book-kanban
@@ -23,13 +23,16 @@
 
 ## Ekran Görüntüleri
 
-### 1. Okuma Masası & Üç Sütunlu Ceviz Kanban Panosu
+### 1. Dark Academia Giriş Sahnesi & Okuma Masası
+![LIBRIS Giriş ve Okuma Masası](screenshots/hero-desk.png)
+
+### 2. Üç Sütunlu Kütüphane Kanban Panosu
 ![LIBRIS Okuma Panosu](screenshots/kanban-board.png)
 
-### 2. Ahşap Kitaplık Rafı (Vitrin Görünümü)
+### 3. Ahşap Kitaplık Rafı (Vitrin Görünümü)
 ![LIBRIS Ahşap Kitaplık Rafı](screenshots/bookshelf-view.png)
 
-### 3. Sicil, Hedef ve Kütüphane Analizi
+### 4. Sicil, Hedef ve Kütüphane Analizi
 ![LIBRIS Hedef ve Analiz](screenshots/quotes-analytics.png)
 
 ---
@@ -68,6 +71,7 @@ libris-book-kanban/
 │       └── library-hero.jpg      # Dark Academia kütüphane arka plan ve hero illüstrasyonu
 ├── screenshots/
 │   ├── bookshelf-view.png
+│   ├── hero-desk.png
 │   ├── kanban-board.png
 │   └── quotes-analytics.png
 ├── src/
@@ -105,6 +109,55 @@ libris-book-kanban/
 
 ---
 
+## Ekran Planı ve Veri Modeli (LocalStorage Şeması)
+
+### Ekran Planı
+- **Sabit Kütüphane Alınlığı (`Header.jsx`) & Giriş Sahnesi (`LibraryHero.jsx`):** 3 ana sekme geçişi (`Okuma Odası`, `Altı Çizili Satırlar`, `Sicil & Analiz`), Web Audio API ambiyans seçici (`Sessiz` / `Yağmur` / `Şömine`), okuma seansı sayacı, masa lambası & gündüz/gece tema anahtarı, onaylı `Temizle` / `Örnek Veri` kontrolleri ve "Günün Alıntısı".
+- **Okuma Masası & Ex Libris Sicili (`SummaryCards.jsx`):** Şu an okunan kitap için sayfa ilerleme takibi, son alıntı önizlemesi ve 4 kütüphane özet metriği.
+- **Okuma Odası Pano Görünümleri:**
+  - *Kütüphane Panosu (`KanbanBoard.jsx` + `BookCard.jsx`):* `Okunacak`, `Okunuyor`, `Bitti` üç sütunlu Kanban; her kartta 3B kapak, yazar adı, renkli kategori rozeti, hızlı Düzenle/onaylı Sil ikonları, sürükle-bırak ve diğer iki sütuna tek tıkla durum değiştirme butonları.
+  - *Ahşap Kitaplık Rafı (`BookshelfView.jsx`):* 3B ceviz raf tablaları üzerinde yatay kitaplık vitrini.
+- **Diğer Sekmeler & Modallar:** `Altı Çizili Satırlar` (`QuotesView.jsx`), `Sicil & Analiz` (`AnalyticsView.jsx`), Open Library aramalı `BookFormModal.jsx` ve iki sayfalı açık kitap düzenindeki `BookDetailModal.jsx`.
+
+### Veri Modeli (`localStorage` Anahtarı: `libris_library_state_v1`)
+
+```json
+{
+  "version": 1,
+  "settings": {
+    "yearlyGoal": 20,
+    "theme": "dark",
+    "isDemoData": true
+  },
+  "books": [
+    {
+      "id": "book_pragmatic",
+      "title": "The Pragmatic Programmer",
+      "author": "David Thomas & Andrew Hunt",
+      "category": "software",
+      "status": "reading",
+      "totalPages": 352,
+      "currentPage": 215,
+      "coverUrl": "https://covers.openlibrary.org/b/isbn/9780135957059-M.jpg",
+      "publishedYear": 2019,
+      "rating": 0,
+      "quotes": [
+        {
+          "id": "q_pp_1",
+          "page": 118,
+          "text": "DRY ilkesi sadece kod kopyalamamak değil...",
+          "createdAt": "2026-12-04T09:00:00.000Z"
+        }
+      ],
+      "createdAt": "2026-12-04T09:00:00.000Z",
+      "updatedAt": "2026-12-04T09:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
 ## Kurulum ve Yerel Çalıştırma
 
 Ön gereksinim: **Node.js 18+** ve **npm**
@@ -132,15 +185,17 @@ Uygulama varsayılan olarak `http://localhost:5173` adresinde açılır.
 
 Bu proje, geliştirme yaşam döngüsünün her aşamasında yapay zeka asistanı (**Antigravity AI**) ile birlikte planlanıp doğrulanmıştır:
 
-1. **Fikir ve Planlama Aşaması (Adım 4):**
-   - Etkileşimli gereksinim analizi ile 3 sütunlu Kanban kurgusu, Open Library API entegrasyonu, alıntı defteri ve veri modeli (`Book` ve `LibraryState`) tasarlandı.
-   - Kullanılan örnek planlama istemi: *"Okunacak, Okunuyor ve Bitti başlıklı üç sütunlu bir kitap okuma Kanban panosu tasarla. Kartlarda kapak alanı, yazar adı, renkli kategori rozeti ve durum değiştirme butonları olsun; kitaplar Open Library API'den aranabilsin ve LocalStorage'da saklansın."*
-2. **Bileşen Geliştirme ve Stil Tasarımı (Adım 5 & 6):**
-   - `useBooks.js` custom hook yapısı, `BookCard.jsx`, `BookFormModal.jsx` ve CSS değişkenleriyle Açık/Koyu tema paleti yapay zeka desteğiyle modüler olarak üretildi.
-3. **Güvenlik Denetimi ve Hata Ayıklama (Debugging):**
-   - JSON yedek içe aktarımında Prototype Pollution (`__proto__`) koruması, kapak URL'leri için `http/https` protokol doğrulaması ve dış kapak görselleri yavaş yüklendiğinde boş kutu kalmasını engelleyen `BookCover.jsx` katmanlı fallback düzeltmesi yapay zeka eşliğinde test edilip uygulandı.
-4. **Dokümantasyon ve Teslim (Adım 7):**
-   - Tarayıcı testlerinden elde edilen ekran görüntüleri `screenshots/` klasörüne eklendi ve bu `README.md` dokümanı oluşturuldu.
+1. **Fikir ve Veri Modeli Planlama (Adım 4):**
+   - Etkileşimli gereksinim analizi (`/grill-me`) ile 3 sütunlu Kanban kurgusu, Open Library API entegrasyonu, alıntı defteri ve `LibraryState` / `Book` / `Quote` veri modeli planlandı.
+   - Örnek planlama istemi: *"Okunacak, Okunuyor ve Bitti başlıklı üç sütunlu bir kitap okuma Kanban panosu tasarla. Kartlarda kapak alanı, yazar adı, renkli kategori rozeti ve durum değiştirme butonları olsun; kitaplar Open Library API'den aranabilsin ve LocalStorage'da saklansın."*
+2. **Bileşen & Open Library API Geliştirme (Adım 5 & 6):**
+   - `useBooks.js` custom hook yapısı, `utils/api.js` (10s zaman aşımı ve kategori çıkarımı), `BookCard.jsx`, `BookshelfView.jsx`, `BookFormModal.jsx` ve iki sayfalı `BookDetailModal.jsx` yapay zeka ile modüler olarak üretildi.
+3. **Dark Academia İllüstrasyon & Stil Tasarımı:**
+   - Özel kütüphane sahnesi (`public/images/library-hero.jpg`) yapay zeka görsel üretimiyle oluşturuldu; CSS değişkenleri, yarı saydam maun/deri kartlar, 3B ciltli kitap kapakları ve Web Audio API ambiyans motoru tasarlandı.
+4. **Hata Ayıklama ve Güvenlik Denetimi (Debugging):**
+   - Tailwind v4 `@custom-variant dark` ile açık/koyu işletim sistemi tema çakışmasının çözülmesi, `index.html` senkron tema script'iyle ilk boyama parlamasının (FOUC) önlenmesi, `safeJsonParse` reviver ile Prototype Pollution (`__proto__`) koruması, `http/https` kapak URL doğrulaması, alıntı sayfa sınırı kontrolü (`1..totalPages`), dış kapak görselleri için `BookCover.jsx` katmanlı fallback düzeltmesi ve `Temizle` / `Sil` işlemleri için 2 adımlı onay mekanizması yapay zeka eşliğinde test edilip eklendi.
+5. **Dokümantasyon ve Canlı Yayın (Adım 7):**
+   - Tarayıcı doğrulama testlerinden alınan 4 ekran görüntüsü `screenshots/` klasörüne eklendi, bu `README.md` dokümanı hazırlandı ve proje GitHub + Netlify üzerinden canlıya alındı.
 
 ---
 

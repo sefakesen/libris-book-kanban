@@ -73,6 +73,10 @@ export function useBooks() {
 
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: [newBook, ...prev.books],
     }));
   }, []);
@@ -80,6 +84,10 @@ export function useBooks() {
   const updateBook = useCallback((bookId, updates) => {
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: prev.books.map((book) => {
         if (book.id !== bookId) return book;
         const nextTotal =
@@ -137,6 +145,10 @@ export function useBooks() {
     if (!['todo', 'reading', 'completed'].includes(nextStatus)) return;
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: prev.books.map((book) => {
         if (book.id !== bookId) return book;
         let currentPage = book.currentPage;
@@ -159,6 +171,10 @@ export function useBooks() {
   const updateBookProgress = useCallback((bookId, pageValue) => {
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: prev.books.map((book) => {
         if (book.id !== bookId) return book;
         const parsed = Math.round(Number(pageValue) || 0);
@@ -185,6 +201,10 @@ export function useBooks() {
   const deleteBook = useCallback((bookId) => {
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: prev.books.filter((b) => b.id !== bookId),
     }));
   }, []);
@@ -193,33 +213,43 @@ export function useBooks() {
     const cleanText = String(text || '').trim().slice(0, 600);
     if (!cleanText) return;
 
+    const hasPage = page !== null && page !== undefined && page !== '';
     const pNum = Number(page);
-    const safePage = Number.isInteger(pNum) && pNum >= 1 && pNum <= 10000 ? pNum : null;
-
-    const newQuote = {
-      id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-      page: safePage,
-      text: cleanText,
-      createdAt: new Date().toISOString(),
-    };
 
     setState((prev) => ({
       ...prev,
-      books: prev.books.map((book) =>
-        book.id === bookId
-          ? {
-              ...book,
-              quotes: [newQuote, ...(book.quotes || [])],
-              updatedAt: new Date().toISOString(),
-            }
-          : book
-      ),
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
+      books: prev.books.map((book) => {
+        if (book.id !== bookId) return book;
+        const safePage =
+          hasPage && Number.isInteger(pNum) && pNum >= 1 && pNum <= book.totalPages
+            ? pNum
+            : null;
+        const newQuote = {
+          id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          page: safePage,
+          text: cleanText,
+          createdAt: new Date().toISOString(),
+        };
+        return {
+          ...book,
+          quotes: [newQuote, ...(book.quotes || [])],
+          updatedAt: new Date().toISOString(),
+        };
+      }),
     }));
   }, []);
 
   const removeQuoteFromBook = useCallback((bookId, quoteId) => {
     setState((prev) => ({
       ...prev,
+      settings: {
+        ...prev.settings,
+        isDemoData: false,
+      },
       books: prev.books.map((book) =>
         book.id === bookId
           ? {

@@ -34,6 +34,7 @@ export default function Header({
   lampBoost,
   onToggleLampBoost,
   isDemoData,
+  booksCount = 0,
   onResetDemo,
   onClearLibrary,
   totalQuotes,
@@ -42,6 +43,7 @@ export default function Header({
   const [ambienceMode, setAmbienceMode] = useState('off');
   const [sessionRunning, setSessionRunning] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(0);
+  const [confirmAction, setConfirmAction] = useState(null); // null | 'clear' | 'demo'
 
   useEffect(() => {
     if (!sessionRunning) return undefined;
@@ -125,26 +127,61 @@ export default function Header({
 
           {/* Sağ Aksiyonlar */}
           <div className="flex items-center gap-2 shrink-0">
-            {isDemoData ? (
-              <button
-                type="button"
-                onClick={onClearLibrary}
-                title="Örnek kitapları temizle ve kendi kütüphaneni sıfırdan kur"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-white/15 bg-black/20 hover:bg-black/35 text-xs font-medium text-[#E5D7C3] hover:text-white transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Temizle</span>
-              </button>
+            {confirmAction ? (
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/45 bg-black/35 px-2.5 py-1.5 text-[11px]">
+                <span className="text-[#F5EBDD] hidden sm:inline">
+                  {confirmAction === 'clear'
+                    ? 'Tüm kitaplar silinsin mi?'
+                    : 'Örnek veriler yüklensin mi?'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirmAction === 'clear') onClearLibrary();
+                    else onResetDemo();
+                    setConfirmAction(null);
+                  }}
+                  className="px-2 py-0.5 rounded bg-[#8B2E24] hover:bg-[#A63A2E] text-white font-semibold cursor-pointer"
+                >
+                  {confirmAction === 'clear' ? 'Evet, Sil' : 'Evet, Yükle'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction(null)}
+                  className="px-2 py-0.5 rounded border border-white/15 text-[#D8C3A5] hover:text-white cursor-pointer"
+                >
+                  İptal
+                </button>
+              </div>
             ) : (
-              <button
-                type="button"
-                onClick={onResetDemo}
-                title="Örnek kütüphane verisini yükle"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-white/15 bg-black/20 hover:bg-black/35 text-xs font-medium text-[#E5D7C3] hover:text-white transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Örnek Veri</span>
-              </button>
+              <>
+                {booksCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAction('clear')}
+                    title="Tüm kitapları temizle ve kendi kütüphaneni sıfırdan kur"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-white/15 bg-black/20 hover:bg-black/35 text-xs font-medium text-[#E5D7C3] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Temizle</span>
+                  </button>
+                )}
+
+                {!isDemoData && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (booksCount > 0) setConfirmAction('demo');
+                      else onResetDemo();
+                    }}
+                    title="Örnek kütüphane verisini yükle"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-white/15 bg-black/20 hover:bg-black/35 text-xs font-medium text-[#E5D7C3] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Örnek Veri</span>
+                  </button>
+                )}
+              </>
             )}
 
             <button

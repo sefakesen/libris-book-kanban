@@ -9,6 +9,8 @@ export default function KanbanBoard({
   onMoveStatus,
   onQuickProgress,
   onOpenDetail,
+  onEditBook,
+  onDeleteBook,
   onAddBookForStatus,
 }) {
   const [search, setSearch] = useState('');
@@ -188,6 +190,8 @@ export default function KanbanBoard({
                         onMoveStatus={onMoveStatus}
                         onQuickProgress={onQuickProgress}
                         onOpenDetail={onOpenDetail}
+                        onEditBook={onEditBook}
+                        onDeleteBook={onDeleteBook}
                         onDragStart={handleDragStart}
                       />
                     ))

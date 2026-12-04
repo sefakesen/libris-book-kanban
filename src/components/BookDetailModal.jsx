@@ -16,12 +16,14 @@ export default function BookDetailModal({
 }) {
   const [quotePage, setQuotePage] = useState('');
   const [quoteText, setQuoteText] = useState('');
+  const [quoteError, setQuoteError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     setConfirmDelete(false);
     setQuotePage('');
     setQuoteText('');
+    setQuoteError('');
   }, [book?.id]);
 
   useEffect(() => {
@@ -44,8 +46,18 @@ export default function BookDetailModal({
   const handleAddQuoteSubmit = (e) => {
     e.preventDefault();
     if (!quoteText.trim()) return;
+    let parsedPage = null;
+    if (quotePage !== '') {
+      const pNum = Number(quotePage);
+      if (!Number.isInteger(pNum) || pNum < 1 || pNum > book.totalPages) {
+        setQuoteError(`Sayfa numarası 1 ile ${book.totalPages} arasında bir tam sayı olmalıdır.`);
+        return;
+      }
+      parsedPage = pNum;
+    }
+    setQuoteError('');
     onAddQuote(book.id, {
-      page: quotePage ? Number(quotePage) : null,
+      page: parsedPage,
       text: quoteText,
     });
     setQuotePage('');
@@ -274,6 +286,11 @@ export default function BookDetailModal({
                   onSubmit={handleAddQuoteSubmit}
                   className="rounded-xl border border-border-subtle bg-bg-primary/90 p-3.5 space-y-2.5 shadow-xs"
                 >
+                  {quoteError && (
+                    <div className="rounded-md border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-[11px] text-danger">
+                      {quoteError}
+                    </div>
+                  )}
                   <textarea
                     rows={2}
                     maxLength={600}

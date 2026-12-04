@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LIBRIS // Kişisel Kütüphane ve Okuma Odası</title>
+    <script>
+      try {
+        const raw = localStorage.getItem('libris_library_state_v1');
+        if (raw && JSON.parse(raw)?.settings?.theme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch {}
+    </script>
     <link rel="preload" as="image" href="/images/library-hero.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

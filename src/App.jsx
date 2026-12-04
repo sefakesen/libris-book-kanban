@@ -66,6 +66,7 @@ export default function App() {
         lampBoost={lampBoost}
         onToggleLampBoost={() => setLampBoost((v) => !v)}
         isDemoData={state.settings.isDemoData}
+        booksCount={state.books.length}
         onResetDemo={resetToDemo}
         onClearLibrary={clearLibrary}
         totalQuotes={summary.totalQuotes}
@@ -98,6 +99,8 @@ export default function App() {
             onMoveStatus={moveBookStatus}
             onQuickProgress={updateBookProgress}
             onOpenDetail={(book) => setDetailBookId(book.id)}
+            onEditBook={openEditBookModal}
+            onDeleteBook={deleteBook}
             onAddBookForStatus={(status) => openAddBookModal(status)}
           />
         )}
